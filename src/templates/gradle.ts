@@ -66,7 +66,7 @@ dependencyResolutionManagement {
 export function libsVersionsToml(): string {
 	return ts`
 [versions]
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 kotlinx-datetime = "0.8.0"
 kotlinx-serialization = "1.11.0"
 ktor = "3.6.0"

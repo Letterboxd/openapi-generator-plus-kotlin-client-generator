@@ -155,7 +155,7 @@ class OAuthAccessTokenManager(
         }
     }
 
-    suspend fun refreshToken(requestData: RequestData) = runCatching {
+    suspend fun refreshToken(requestData: RequestData): Result<Unit> = runCatching {
         val token = accessToken?.accessToken ?: run {
             return refreshToken()
         }
