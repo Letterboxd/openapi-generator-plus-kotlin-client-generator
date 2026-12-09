@@ -1,5 +1,11 @@
 # @openapi-generator-plus/kotlin-client-generator
 
+## 2.1.1
+
+### Patch Changes
+
+- 87d95cb: Compile `OAuthAccessTokenManager` with Kotlin 2.5. `refreshToken(requestData)` now declares its `Result<Unit>` return type, because Kotlin 2.5 rejects `return` in an expression body with an implicit type. The generated version catalog now uses Kotlin 2.5.0.
+
 ## 2.1.0
 
 ### Minor Changes
