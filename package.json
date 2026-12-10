@@ -3,8 +3,7 @@
   "version": "2.1.1",
   "description": "An OpenAPI Generator Plus template for a Kotlin API client using Ktor",
   "engines": {
-    "node": ">=20",
-    "pnpm": ">=9"
+    "node": ">=22"
   },
   "packageManager": "pnpm@10.34.3",
   "keywords": [
@@ -25,6 +24,7 @@
     "release": "pnpm clean && pnpm build && pnpm test && pnpm changeset publish && pnpm install",
     "release:version": "pnpm changeset version && pnpm install",
     "test": "jest",
+    "test:node-compat": "SKIP_COMPILE=1 jest --testPathIgnorePatterns /node_modules/ /dist/ /test-output/ /test-input/ '/conformance\\.spec\\.ts$'",
     "watch": "tsc --watch"
   },
   "author": "Karl von Randow, Hyung Park",

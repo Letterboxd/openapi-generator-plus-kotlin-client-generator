@@ -38,6 +38,10 @@ function gradle(args: string, basePath: string): Promise<void> {
 
 /** Build the generated Gradle project at `basePath`. */
 export async function build(basePath: string): Promise<void> {
+	/* The Node compatibility tests generate the code, but do not build it */
+	if (process.env.SKIP_COMPILE) {
+		return
+	}
 	return gradle('build', basePath)
 }
 
@@ -47,6 +51,10 @@ export async function build(basePath: string): Promise<void> {
  * throws.
  */
 export async function runKotlinMain(basePath: string, source: string, mainClass: string): Promise<void> {
+	/* The Node compatibility tests generate the code, but do not build or run it */
+	if (process.env.SKIP_COMPILE) {
+		return
+	}
 	const target = path.join(basePath, 'src', 'main', 'kotlin', 'check')
 	await fs.promises.mkdir(target, { recursive: true })
 	await fs.promises.copyFile(path.resolve(__dirname, source), path.join(target, path.basename(source)))
