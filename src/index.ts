@@ -1,7 +1,7 @@
 import { commonGenerator, configBoolean, configObject, configString, configStringArray, debugStringify } from '@openapi-generator-plus/generator-common'
 import { emit as emitTemplate } from '@openapi-generator-plus/template-utils'
 import { ConstantStyle, EnumMemberStyle, JavaLikeContext, javaLikeGenerator, options as javaLikeOptions } from '@openapi-generator-plus/java-like-generator-helper'
-import { CodegenAllOfStrategy, CodegenAnyOfStrategy, CodegenConfig, CodegenDocument, CodegenGenerator, CodegenGeneratorContext, CodegenGeneratorType, CodegenLogLevel, CodegenNativeType, CodegenOneOfStrategy, CodegenSchemaPurpose, CodegenSchemaType, isCodegenEnumSchema, isCodegenHierarchySchema, isCodegenInterfaceSchema, isCodegenObjectSchema, isCodegenOneOfSchema } from '@openapi-generator-plus/types'
+import { CodegenAllOfStrategy, CodegenAnyOfStrategy, CodegenConfig, CodegenDocument, CodegenGenerator, CodegenGeneratorContext, CodegenGeneratorType, CodegenLogLevel, CodegenNativeType, CodegenOneOfStrategy, CodegenRequestBodyContentStrategy, CodegenSchemaPurpose, CodegenSchemaType, isCodegenEnumSchema, isCodegenHierarchySchema, isCodegenInterfaceSchema, isCodegenObjectSchema, isCodegenOneOfSchema } from '@openapi-generator-plus/types'
 import path from 'path'
 import { CodegenOptionsKotlin } from './types'
 import * as templates from './templates'
@@ -641,6 +641,8 @@ export default function createGenerator(config: CodegenConfig, context: KotlinGe
 		allOfStrategy: () => CodegenAllOfStrategy.HIERARCHY,
 		anyOfStrategy: () => CodegenAnyOfStrategy.OBJECT,
 		oneOfStrategy: () => CodegenOneOfStrategy.NATIVE,
+		/* A client sends one content in each call, so each further content of a request body gets its own function */
+		requestBodyContentStrategy: () => CodegenRequestBodyContentStrategy.OPERATION_PER_CONTENT,
 
 		supportsInheritance: () => false,
 		supportsMultipleInheritance: () => false,
