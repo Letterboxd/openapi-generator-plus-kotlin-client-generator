@@ -58,6 +58,7 @@ import com.example.kotlin.api.model.Shape
 import com.example.kotlin.api.model.Strict
 import com.example.kotlin.api.support.APIException
 import com.example.kotlin.api.support.Configuration
+import com.example.kotlin.api.support.File
 import com.example.kotlin.api.support.Instant
 import com.example.kotlin.api.support.ResponseHeaderException
 import com.sun.net.httpserver.HttpServer
@@ -152,21 +153,22 @@ fun main() = runBlocking {
         canned = Canned(204, mapOf("X-Expires" to "2020-01-02T03:04:05Z"))
         items.getExpires().getOrThrow()
 
-        /* A file part has a filename, a part of a JSON media type is JSON, a value of any type is its text, and a cookie encodes the names of an object's properties */
+        /* A file part has the filename that the caller gives, a file part without a name has no filename, a part of a JSON media type is JSON, a value of any type is its text, and a cookie encodes the names of an object's properties */
         canned = Canned(204)
         items.upload(
             q = JsonPrimitive("abc"),
             prefs = UploadPrefs(aB = "1"),
             requestBody = UploadRequest.MultipartFormData(
-                file = UploadRequest.MultipartFormData.FilePart(value = "bytes".encodeToByteArray(), xPartId = "p1"),
+                file = UploadRequest.MultipartFormData.FilePart(value = File("bytes".encodeToByteArray(), filename = "a \"b\".txt"), xPartId = "p1"),
                 meta = Filter(kind = "m"),
-                image = "png".encodeToByteArray(),
+                image = UploadRequest.MultipartFormData.ImagePart(value = File("png".encodeToByteArray())),
             ),
         ).getOrThrow()
         val upload = recorded.last()
         check(upload.rawQuery == "q=abc", "any query: ${upload.rawQuery}")
         check(upload.cookie == "a%20b=1", "object cookie: ${upload.cookie}")
-        check(upload.body.contains("filename=\"file\""), "file part: ${upload.body}")
+        check(upload.body.contains("filename=\"a %22b%22.txt\""), "file part: ${upload.body}")
+        check(upload.body.split("--").none { it.contains("name=image") && it.contains("filename=") }, "image part without a filename: ${upload.body}")
         check(upload.body.contains("""{"kind":"m"}"""), "json part: ${upload.body}")
         check(upload.body.contains("X-Part-Id: p1"), "part header: ${upload.body}")
         check(upload.body.contains("Content-Type: image/png\r\n"), "list content type: ${upload.body}")
