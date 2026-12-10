@@ -18,6 +18,10 @@ export async function prepare(spec: string, config?: CodegenConfig): Promise<Cod
 
 /** Run Gradle with `args` in the project at `basePath`. */
 function gradle(args: string, basePath: string): Promise<void> {
+	/* The Node compatibility tests generate the code, but do not build or run it */
+	if (process.env.SKIP_COMPILE) {
+		return Promise.resolve()
+	}
 	return new Promise(function(resolve, reject) {
 		exec(
 			`gradle ${args}`,

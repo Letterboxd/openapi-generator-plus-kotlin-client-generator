@@ -6,37 +6,53 @@ jobs:
     strategy:
       matrix:
         node-version:
-          - 20.x
           - 22.x
           - 24.x
+          - 26.x
+        include:
+          # Build the generated Kotlin, and run it, only on the latest Node version.
+          # The other versions run the Node compatibility tests: they generate the code for every
+          # specification, but do not run Gradle.
+          - node-version: 26.x
+            full-tests: true
     steps:
       - name: Check out repository code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
       - name: Check out test specs
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           repository: 'karlvr/openapi-generator-plus-generators'
           path: 'test-input'
       # https://pnpm.io/continuous-integration
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
       # Build and lint with the Node version that the development tools need
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: 'pnpm'
-      # The tests build the generated Kotlin with Gradle
-      - uses: actions/setup-java@v4
+      # The full tests build the generated Kotlin with Gradle
+      - name: Set up JDK 21
+        if: matrix.full-tests
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '21'
-      - uses: gradle/actions/setup-gradle@v4
+      # setup-gradle caches the Gradle dependencies. It saves the cache only on the default branch.
+      - name: Set up Gradle
+        if: matrix.full-tests
+        uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '9.8.1'
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm lint
       - name: Use Node.js ${{ matrix.node-version }} for test
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
-      - run: pnpm test
+      - name: Run all tests
+        if: matrix.full-tests
+        run: pnpm test
+      - name: Run Node compatibility tests
+        if: '!matrix.full-tests'
+        run: pnpm test:node-compat
