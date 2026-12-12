@@ -17,7 +17,7 @@ These options can be supplied in your `config.yml` (or equivalent) under the gen
 | `dateImplementation` | string | `{supportPackage}.LocalDate` | Kotlin type used for the `date` string format. The type must have a constructor with a `value: String` parameter, which the client uses for default values and response headers. |
 | `timeImplementation` | string | `{supportPackage}.LocalTime` | Kotlin type used for the `time` string format. The type must have a constructor with a `value: String` parameter, which the client uses for default values and response headers. |
 | `dateTimeImplementation` | string | `{supportPackage}.Instant` | Kotlin type used for the `date-time` string format. The type must have a constructor with a `value: String` parameter, which the client uses for default values and response headers. |
-| `binaryRepresentation` | string | `kotlin.ByteArray` | Kotlin type used for binary / file data. |
+| `binaryRepresentation` | string | `kotlin.ByteArray` | Kotlin type used for binary data. A binary part of a multipart body uses the `File` support class instead. See [Files in a multipart body](#files-in-a-multipart-body) below. |
 | `urlImplementation` | string \| object | `java.net.URL` | Kotlin type used for the `url` string format. See [URL implementation](#url-implementation) below. |
 | `isJavaSerializable` | boolean | `true` | Make generated models implement `java.io.Serializable`. |
 | `constantStyle` | string | `pascalCase` | The style of constant names: `allCapsSnake`, `allCaps`, `camelCase` or `pascalCase`. |
@@ -172,6 +172,21 @@ When the specification already has an operation with that name, the function's n
 such as `updateProfileMultipart2`. A media type whose body type is the same as the first media type's,
 such as JSON and XML of one schema, doesn't get a function. Nor does a wildcard media type, such as
 `*/*`.
+
+## Files in a multipart body
+
+Each binary part of a `multipart/form-data` body is a part object whose `value` is a `File`, from the support
+package. A `File` holds the content and, optionally, the file's original name:
+
+```kotlin
+ProfileImageUpload.MultipartFormData(
+    image = ProfileImageUpload.MultipartFormData.ImagePart(value = File(jpegBytes, filename = "photo.jpg")),
+)
+```
+
+The part declares the content type from the API specification. It declares a filename only when the `File` has one.
+Some servers, such as Rails, treat a part as an uploaded file only when it has a filename, so give one when you
+upload a file to such a server.
 
 ## Customising a request
 

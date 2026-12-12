@@ -56,10 +56,9 @@ function partContentType(encoding: CodegenContentPropertyEncoding): string {
 
 /**
  * The headers of a multipart part: its content type, the headers that the encoding declares for it, which
- * the part object `part` holds when there is one, and for a file, the filename that a server needs to see the part as a
- * file upload. The filename is the name of the part.
+ * the part object `part` holds when there is one, and for a file, its filename when the file `file` has one.
  */
-function partHeaders(encoding: CodegenContentPropertyEncoding, part: string | null, filename: string | null, ctx: KotlinModelContext): string {
+function partHeaders(encoding: CodegenContentPropertyEncoding, part: string | null, file: string | null, ctx: KotlinModelContext): string {
 	const statements = [`append(io.ktor.http.HttpHeaders.ContentType, ${stringLiteral(ctx.generatorContext, partContentType(encoding))})`]
 	if (encoding.headerProperties && part !== null) {
 		for (const [headerName, property] of idx.iterable(encoding.headerProperties)) {
@@ -68,8 +67,8 @@ function partHeaders(encoding: CodegenContentPropertyEncoding, part: string | nu
 			statements.push(property.required ? append(value) : `${value}?.let { ${append('it')} }`)
 		}
 	}
-	if (filename !== null) {
-		statements.push(`append(io.ktor.http.HttpHeaders.ContentDisposition, ${stringLiteral(ctx.generatorContext, `filename="${filename.replace(/["\\]/g, '\\$&')}"`)})`)
+	if (file !== null) {
+		statements.push(`${file}.contentDispositionFilename?.let { append(io.ktor.http.HttpHeaders.ContentDisposition, it) }`)
 	}
 	return `io.ktor.http.Headers.build { ${statements.join('; ')} }`
 }
@@ -110,14 +109,18 @@ when (val ${nullableName} = ${options.value}) {
 	}
 
 	const value = valueProperty ? `${options.value}.${identifier(ctx.generatorContext.generator(), valueProperty.name)}` : options.value
-	const headers = partHeaders(encoding, valueProperty ? options.value : null, binary ? encoding.property.serializedName : null, ctx)
+	const part = valueProperty ? options.value : null
 
 	if (binary) {
-		if (String(valueNativeType) === 'kotlin.ByteArray') {
-			return `append(${name}, ${value}, ${headers})`
+		if (String(valueNativeType) === `${ctx.root.supportPackage}.File`) {
+			return `append(${name}, ${value}.data, ${partHeaders(encoding, part, value, ctx)})`
 		}
-		ctx.generatorContext.log(CodegenLogLevel.WARN, `Cannot send the multipart part "${encoding.property.serializedName}" as ${valueNativeType}, because the client sends a file part only as kotlin.ByteArray, so it sends the part as text`)
+		if (String(valueNativeType) === 'kotlin.ByteArray') {
+			return `append(${name}, ${value}, ${partHeaders(encoding, part, null, ctx)})`
+		}
+		ctx.generatorContext.log(CodegenLogLevel.WARN, `Cannot send the multipart part "${encoding.property.serializedName}" as ${valueNativeType}, because the client sends a binary part only as ${ctx.root.supportPackage}.File or kotlin.ByteArray, so it sends the part as text`)
 	}
+	const headers = partHeaders(encoding, part, null, ctx)
 	if (json) {
 		return `append(${name}, configuration.json.encodeToString(${serializerExpression(valueNativeType)}, ${value}), ${headers})`
 	}

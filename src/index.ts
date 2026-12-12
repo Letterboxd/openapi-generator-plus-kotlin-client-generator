@@ -413,9 +413,12 @@ export default function createGenerator(config: CodegenConfig, context: KotlinGe
 				case CodegenSchemaType.BOOLEAN: {
 					return new context.NativeType('kotlin.Boolean')
 				}
-				case CodegenSchemaType.BINARY:
-				case CodegenSchemaType.FILE: {
+				case CodegenSchemaType.BINARY: {
 					return new context.NativeType(generatorOptions.binaryRepresentation)
+				}
+				case CodegenSchemaType.FILE: {
+					/* A file part of a multipart body, which can carry the file's original name */
+					return new context.NativeType(`${generatorOptions.supportPackage}.File`)
 				}
 				case CodegenSchemaType.ANY:
 					/* A value of any type, which we keep as the JSON that it arrived as */
@@ -744,6 +747,7 @@ export default function createGenerator(config: CodegenConfig, context: KotlinGe
 				['Configuration.kt', templates.configuration],
 				['DateTime.kt', templates.dateTime],
 				['Nullable.kt', templates.nullable],
+				['File.kt', templates.file],
 				['Types.kt', templates.supportTypes],
 				['URLSerializer.kt', templates.urlSerializer],
 				['UUIDSerializer.kt', templates.uuidSerializer],
