@@ -201,6 +201,9 @@ fun main(arguments: Array<String>) = runBlocking {
     harness.startCase("query-path-segment")
     harness.call({ query.queryPathSegment(value = PATH_SEGMENT) })
 
+    harness.startCase("query-delimited-numbers")
+    harness.call({ query.queryDelimited(ids = listOf(1, 2), pipeNumbers = listOf(3, 4), spaceNumbers = listOf(5, 6)) })
+
     harness.startCase("path-root")
     harness.call({ root.root() })
 
