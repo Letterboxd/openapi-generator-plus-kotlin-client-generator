@@ -410,5 +410,14 @@ fun main(arguments: Array<String>) = runBlocking {
     harness.startCase("security-basic")
     harness.call({ security.securityBasic() })
 
+    harness.startCase("security-alternatives")
+    harness.call({ security.securityAlternatives() })
+
+    harness.startCase("security-combined")
+    harness.call({ security.securityCombined() })
+
+    harness.startCase("security-optional")
+    harness.call({ security.securityOptional() })
+
     harness.finish()
 }
